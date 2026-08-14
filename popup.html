@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <title>JSON Toolbox</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>JSON Toolbox</h1>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="format">格式化</button>
+      <button class="tab-btn" data-tab="parse">解析</button>
+      <button class="tab-btn" data-tab="compare">对比</button>
+      <button class="tab-btn" data-tab="compress">压缩</button>
+    </nav>
+
+    <main class="main-area">
+      <!-- ── 格式化 Tab ── -->
+      <section id="tab-format" class="tab-content active">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-label">输入</div>
+            <textarea id="format-input" placeholder='粘贴 JSON，例如: {"name":"JSON","version":1}'></textarea>
+          </div>
+          <div class="resizer" data-direction="horizontal"></div>
+          <div class="panel">
+            <div class="panel-label">输出</div>
+            <div class="output-wrapper">
+              <pre id="format-output" class="output-area" tabindex="0"></pre>
+              <button class="copy-btn" data-target="format-output">复制</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label>缩进:
+            <select id="format-indent">
+              <option value="2" selected>2 空格</option>
+              <option value="4">4 空格</option>
+              <option value="\t">Tab</option>
+            </select>
+          </label>
+          <button id="format-btn" class="primary">格式化</button>
+        </div>
+      </section>
+
+      <!-- ── 解析 Tab ── -->
+      <section id="tab-parse" class="tab-content">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-label">输入</div>
+            <textarea id="parse-input" placeholder='粘贴 JSON 进行解析，查看格式化后的 JSON'></textarea>
+          </div>
+          <div class="resizer" data-direction="horizontal"></div>
+          <div class="panel">
+            <div class="panel-label">输出</div>
+            <div class="output-wrapper">
+              <pre id="parse-output" class="output-area" tabindex="0"></pre>
+              <button class="copy-btn" data-target="parse-output">复制</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="parse-btn" class="primary">解析</button>
+        </div>
+      </section>
+
+      <!-- ── 对比 Tab ── -->
+      <section id="tab-compare" class="tab-content">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-label">JSON A</div>
+            <textarea id="compare-left" placeholder="JSON A"></textarea>
+          </div>
+          <div class="resizer" data-direction="horizontal"></div>
+          <div class="panel">
+            <div class="panel-label">JSON B</div>
+            <textarea id="compare-right" placeholder="JSON B"></textarea>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button id="compare-btn" class="primary">对比</button>
+          <button id="compare-swap" class="secondary">交换</button>
+        </div>
+        <div class="output-wrapper">
+          <pre id="compare-output" class="output-area full-width-output" tabindex="0"></pre>
+          <button class="copy-btn" data-target="compare-output">复制</button>
+        </div>
+      </section>
+
+      <!-- ── 压缩 Tab ── -->
+      <section id="tab-compress" class="tab-content">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-label">输入</div>
+            <textarea id="compress-input" placeholder='粘贴 JSON 进行压缩（结果会自动转义，可直接嵌入字符串）'></textarea>
+          </div>
+          <div class="resizer" data-direction="horizontal"></div>
+          <div class="panel">
+            <div class="panel-label">输出</div>
+            <div class="output-wrapper">
+              <pre id="compress-output" class="output-area" tabindex="0"></pre>
+              <button class="copy-btn" data-target="compress-output">复制</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label>
+            <input type="checkbox" id="compress-escape" checked> 转义引号
+          </label>
+          <button id="compress-btn" class="primary">压缩</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
