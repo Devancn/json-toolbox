@@ -308,6 +308,68 @@ textarea::placeholder {
   opacity: 1;
 }
 
+/* ── JSON 树视图 ── */
+.output-area.tree-view {
+  white-space: normal;
+}
+
+.json-line {
+  white-space: pre-wrap;
+}
+
+.json-item > .json-line {
+  cursor: pointer;
+}
+
+.json-item > .json-line:hover {
+  background: rgba(137, 180, 250, .08);
+}
+
+.json-toggle {
+  display: inline-block;
+  width: 16px;
+  color: var(--text-dim);
+  font-size: 10px;
+  text-align: center;
+  transition: transform .15s;
+  user-select: none;
+}
+
+.json-toggle::before {
+  content: "▾";
+}
+
+.json-toggle.json-leaf::before {
+  content: "";
+}
+
+.json-item.collapsed > .json-line .json-toggle {
+  transform: rotate(-90deg);
+}
+
+.json-item > .json-body,
+.json-item > .json-close {
+  display: block;
+}
+
+.json-item.collapsed > .json-body,
+.json-item.collapsed > .json-close {
+  display: none;
+}
+
+.json-preview {
+  display: none;
+  color: var(--text-dim);
+}
+
+.json-item.collapsed > .json-line .json-preview {
+  display: inline;
+}
+
+.json-count {
+  font-size: 12px;
+}
+
 /* ── 高亮 ── */
 .hl-key { color: var(--accent); }
 .hl-string { color: var(--green); }

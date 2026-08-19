@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initResizers();
   initCopyButtons();
   initKeyboardShortcuts();
+  initTreeToggles();
   initFormat();
   initParse();
   initCompare();
@@ -154,6 +155,66 @@ function syntaxHighlight(json) {
   );
 }
 
+// ── JSON 树：层级展开/收起 ──
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderValueHTML(value) {
+  if (value === null) return '<span class="hl-null">null</span>';
+  switch (typeof value) {
+    case 'string': return `<span class="hl-string">"${esc(value)}"</span>`;
+    case 'number': return `<span class="hl-number">${value}</span>`;
+    case 'boolean': return `<span class="hl-bool">${value}</span>`;
+  }
+  return '';
+}
+
+function renderJSONTree(data) {
+  return renderTreeNode(data, '', 0, true);
+}
+
+function renderTreeNode(value, keyPrefix, depth, isLast) {
+  const comma = isLast ? '' : ',';
+  const isArr = Array.isArray(value);
+  const isObj = isObject(value);
+  const entries = isArr ? value.map((v, i) => [i, v]) : isObj ? Object.entries(value) : null;
+
+  // 叶子节点或空容器：单行输出，不可折叠
+  if (!entries || entries.length === 0) {
+    const inline = isArr ? '[]' : isObj ? '{}' : renderValueHTML(value);
+    return `<div class="json-line" style="padding-left:${depth * INDENT}px"><span class="json-toggle json-leaf"></span>${keyPrefix}${inline}${comma}</div>`;
+  }
+
+  const open = isArr ? '[' : '{';
+  const close = isArr ? ']' : '}';
+  const count = `${entries.length} ${isArr ? '项' : '个属性'}`;
+  const pad = depth * INDENT;
+
+  const children = entries
+    .map(([k, v], i) => renderTreeNode(v, isArr ? '' : `<span class="hl-key">"${esc(String(k))}"</span>: `, depth + 1, i === entries.length - 1))
+    .join('');
+
+  return `<div class="json-item">`
+    + `<div class="json-line" style="padding-left:${pad}px"><span class="json-toggle"></span>${keyPrefix}${open}<span class="json-preview">… <span class="json-count">${count}</span> ${close}</span>${comma}</div>`
+    + `<div class="json-body">${children}</div>`
+    + `<div class="json-line json-close" style="padding-left:${pad}px">${close}${comma}</div>`
+    + `</div>`;
+}
+
+const INDENT = 16;
+
+function initTreeToggles() {
+  document.querySelectorAll('.output-area').forEach(el => {
+    el.addEventListener('click', (e) => {
+      const item = e.target.closest('.json-item');
+      if (item && e.target.closest('.json-line') === item.querySelector(':scope > .json-line')) {
+        item.classList.toggle('collapsed');
+      }
+    });
+  });
+}
+
 // ══════════════════════════════
 // 1. 格式化
 // ══════════════════════════════
@@ -169,7 +230,8 @@ function initFormat() {
       const parsed = JSON.parse(raw);
       const indent = getIndent('format-indent');
       const formatted = JSON.stringify(parsed, null, indent);
-      showOutput(output, syntaxHighlight(formatted));
+      showOutput(output, renderJSONTree(parsed));
+      output.classList.add('tree-view');
       output.dataset.raw = formatted;
     } catch (e) {
       showError(output, `解析失败: ${e.message}`);
@@ -191,7 +253,8 @@ function initParse() {
     try {
       const parsed = JSON.parse(raw);
       const formatted = JSON.stringify(parsed, null, 2);
-      showOutput(output, syntaxHighlight(formatted));
+      showOutput(output, renderJSONTree(parsed));
+      output.classList.add('tree-view');
       output.dataset.raw = formatted;
     } catch (e) {
       showError(output, `解析失败: ${e.message}`);
@@ -322,14 +385,10 @@ function initCompress() {
       if (escapeChk.checked) {
         compressed = compressed.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       }
-      const sizeBefore = new Blob([raw]).size;
-      const sizeAfter = new Blob([compressed]).size;
-      const ratio = ((1 - sizeAfter / sizeBefore) * 100).toFixed(1);
-      const info = `\n\n── 压缩信息 ──\n原始: ${sizeBefore} bytes\n压缩: ${sizeAfter} bytes\n节省: ${ratio}%`;
       const display = escapeChk.checked
         ? compressed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         : syntaxHighlight(compressed);
-      showOutput(output, display + `<span style="color:var(--text-dim)">${info.replace(/\n/g, '<br>')}</span>`);
+      showOutput(output, display);
       output.dataset.raw = compressed;
     } catch (e) {
       showError(output, `解析失败: ${e.message}`);
