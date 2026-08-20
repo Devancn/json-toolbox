@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Code Toolbox",
-  "version": "3.0.0",
-  "description": "JSON 解析、格式化、对比与压缩，支持 CSS / HTML / XML / SQL / JS / TS / Markdown 代码美化与压缩",
+  "version": "3.1.0",
+  "description": "JSON 解析、格式化、对比与压缩，支持 CSS / HTML / XML / SQL / JS / TS / Markdown 代码美化、压缩与语法高亮",
   "action": {
     "default_title": "Code Toolbox",
     "default_icon": {

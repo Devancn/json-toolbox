@@ -397,7 +397,7 @@ function initCodePage(name) {
       const result = isBeautify
         ? await CodeFormatter.beautify(lang, raw, { unit: getIndent(`${name}-indent`) })
         : await CodeFormatter.minify(lang, raw);
-      showOutput(output, esc(result));
+      showOutput(output, CodeHighlighter.highlight(lang, result));
       output.dataset.raw = result;
     } catch (e) {
       showError(output, `处理失败: ${e.message}`);

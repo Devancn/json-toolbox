@@ -17,6 +17,9 @@
   --red: #f38ba8;
   --yellow: #f9e2af;
   --orange: #fab387;
+  --mauve: #cba6f7;
+  --pink: #f5c2e7;
+  --sky: #89dceb;
   --border: #45475a;
   --resizer: #585b70;
 }
@@ -453,3 +456,20 @@ textarea::placeholder {
 .hl-changed-old { color: var(--red); text-decoration: line-through; }
 .hl-changed-new { color: var(--green); }
 .hl-error { color: var(--red); font-weight: 600; }
+
+/* ── 代码语法高亮（highlight.js 类名，vendor 与回退实现共用）── */
+.hljs-comment { color: var(--text-dim); font-style: italic; }
+.hljs-keyword, .hljs-meta, .hljs-selector-tag { color: var(--mauve); }
+.hljs-string, .hljs-regexp { color: var(--green); }
+.hljs-number, .hljs-literal { color: var(--orange); }
+.hljs-attr, .hljs-attribute, .hljs-type,
+.hljs-selector-class, .hljs-selector-pseudo { color: var(--accent); }
+.hljs-title, .hljs-title.function_, .hljs-title.class_ { color: var(--sky); }
+.hljs-built_in { color: var(--red); }
+.hljs-tag { color: var(--text-dim); }
+.hljs-name { color: var(--red); }
+.hljs-symbol, .hljs-bullet, .hljs-link { color: var(--pink); }
+.hljs-section, .hljs-strong { color: var(--yellow); font-weight: 700; }
+.hljs-emphasis { font-style: italic; }
+.hljs-code { color: var(--green); }
+.hljs-variable, .hljs-params { color: var(--text); }
