@@ -3,26 +3,52 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>JSON Toolbox</title>
+  <title>Code Toolbox</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
   <div class="app">
-    <div class="header">
-      <h1>JSON Toolbox</h1>
-    </div>
+    <!-- ── 侧边栏导航 ── -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">{ }</div>
+        <div class="brand-text">
+          <h1>Code Toolbox</h1>
+          <span class="brand-sub">开发者小工具箱</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-group-label">JSON</div>
+        <button class="nav-btn active" data-page="json-format">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>格式化</span>
+        </button>
+        <button class="nav-btn" data-page="json-compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>
+          <span>对比</span>
+        </button>
+        <button class="nav-btn" data-page="json-compress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg>
+          <span>压缩</span>
+        </button>
+        <div class="nav-group-label">代码</div>
+        <button class="nav-btn" data-page="code-beautify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          <span>美化</span>
+        </button>
+        <button class="nav-btn" data-page="code-minify">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>压缩</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">v3.0.0</div>
+    </aside>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="format">格式化</button>
-      <button class="tab-btn" data-tab="parse">解析</button>
-      <button class="tab-btn" data-tab="compare">对比</button>
-      <button class="tab-btn" data-tab="compress">压缩</button>
-    </nav>
-
-    <main class="main-area">
-      <!-- ── 格式化 Tab ── -->
-      <section id="tab-format" class="tab-content active">
+    <!-- ── 内容区 ── -->
+    <main class="content">
+      <!-- ── JSON 格式化（原「解析」已合并：树视图 / 文本视图切换）── -->
+      <section id="page-json-format" class="page active">
         <div class="split">
           <div class="panel">
             <div class="panel-label">输入</div>
@@ -45,33 +71,18 @@
               <option value="\t">Tab</option>
             </select>
           </label>
+          <label>视图:
+            <select id="format-view">
+              <option value="tree" selected>树视图</option>
+              <option value="text">文本</option>
+            </select>
+          </label>
           <button id="format-btn" class="primary">格式化</button>
         </div>
       </section>
 
-      <!-- ── 解析 Tab ── -->
-      <section id="tab-parse" class="tab-content">
-        <div class="split">
-          <div class="panel">
-            <div class="panel-label">输入</div>
-            <textarea id="parse-input" placeholder='粘贴 JSON 进行解析，查看格式化后的 JSON'></textarea>
-          </div>
-          <div class="resizer" data-direction="horizontal"></div>
-          <div class="panel">
-            <div class="panel-label">输出</div>
-            <div class="output-wrapper">
-              <pre id="parse-output" class="output-area" tabindex="0"></pre>
-              <button class="copy-btn" data-target="parse-output">复制</button>
-            </div>
-          </div>
-        </div>
-        <div class="toolbar">
-          <button id="parse-btn" class="primary">解析</button>
-        </div>
-      </section>
-
-      <!-- ── 对比 Tab ── -->
-      <section id="tab-compare" class="tab-content">
+      <!-- ── JSON 对比 ── -->
+      <section id="page-json-compare" class="page">
         <div class="split">
           <div class="panel">
             <div class="panel-label">JSON A</div>
@@ -93,8 +104,8 @@
         </div>
       </section>
 
-      <!-- ── 压缩 Tab ── -->
-      <section id="tab-compress" class="tab-content">
+      <!-- ── JSON 压缩 ── -->
+      <section id="page-json-compress" class="page">
         <div class="split">
           <div class="panel">
             <div class="panel-label">输入</div>
@@ -116,9 +127,92 @@
           <button id="compress-btn" class="primary">压缩</button>
         </div>
       </section>
+
+      <!-- ── 代码美化 ── -->
+      <section id="page-code-beautify" class="page">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-label">输入</div>
+            <textarea id="beautify-input" placeholder="粘贴代码进行美化（CSS / HTML / XML / SQL / JavaScript / TypeScript / Markdown）"></textarea>
+          </div>
+          <div class="resizer" data-direction="horizontal"></div>
+          <div class="panel">
+            <div class="panel-label">输出</div>
+            <div class="output-wrapper">
+              <pre id="beautify-output" class="output-area" tabindex="0"></pre>
+              <button class="copy-btn" data-target="beautify-output">复制</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label>语言:
+            <select id="beautify-lang">
+              <option value="css">CSS</option>
+              <option value="html">HTML</option>
+              <option value="xml">XML</option>
+              <option value="sql">SQL</option>
+              <option value="js">JavaScript</option>
+              <option value="ts">TypeScript</option>
+              <option value="md">Markdown</option>
+            </select>
+          </label>
+          <label>缩进:
+            <select id="beautify-indent">
+              <option value="2" selected>2 空格</option>
+              <option value="4">4 空格</option>
+              <option value="\t">Tab</option>
+            </select>
+          </label>
+          <button id="beautify-btn" class="primary">美化</button>
+        </div>
+      </section>
+
+      <!-- ── 代码压缩 ── -->
+      <section id="page-code-minify" class="page">
+        <div class="split">
+          <div class="panel">
+            <div class="panel-label">输入</div>
+            <textarea id="minify-input" placeholder="粘贴代码进行压缩（CSS / HTML / XML / SQL / JavaScript / TypeScript / Markdown）"></textarea>
+          </div>
+          <div class="resizer" data-direction="horizontal"></div>
+          <div class="panel">
+            <div class="panel-label">输出</div>
+            <div class="output-wrapper">
+              <pre id="minify-output" class="output-area" tabindex="0"></pre>
+              <button class="copy-btn" data-target="minify-output">复制</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label>语言:
+            <select id="minify-lang">
+              <option value="css">CSS</option>
+              <option value="html">HTML</option>
+              <option value="xml">XML</option>
+              <option value="sql">SQL</option>
+              <option value="js">JavaScript</option>
+              <option value="ts">TypeScript</option>
+              <option value="md">Markdown</option>
+            </select>
+          </label>
+          <button id="minify-btn" class="primary">压缩</button>
+        </div>
+      </section>
     </main>
   </div>
 
+  <!-- 工业级格式化库（vendor/ 目录，需先下载，见 README/提交说明） -->
+  <script src="vendor/prettier.min.js"></script>
+  <script src="vendor/parser-babel.js"></script>
+  <script src="vendor/parser-postcss.js"></script>
+  <script src="vendor/parser-html.js"></script>
+  <script src="vendor/parser-typescript.js"></script>
+  <script src="vendor/parser-markdown.js"></script>
+  <script src="vendor/sql-formatter.min.js"></script>
+  <script src="vendor/terser.min.js"></script>
+  <script src="vendor/csso.js"></script>
+
+  <script src="formatter.js"></script>
   <script src="popup.js"></script>
 </body>
 

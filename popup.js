@@ -1,26 +1,26 @@
 // ──────────────────────────────────────────────
-// JSON Toolbox - popup 逻辑
+// Code Toolbox - popup 逻辑
 // ──────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', () => {
-  initTabs();
+  initNav();
   initResizers();
   initCopyButtons();
   initKeyboardShortcuts();
   initTreeToggles();
   initFormat();
-  initParse();
   initCompare();
   initCompress();
+  initCodeTools();
 });
 
-// ── Tab 切换 ──
-function initTabs() {
-  document.querySelectorAll('.tab-btn').forEach(btn => {
+// ── 侧边栏导航切换 ──
+function initNav() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `tab-${target}`));
+      const target = btn.dataset.page;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${target}`));
     });
   });
 }
@@ -85,7 +85,7 @@ function showOutput(el, html) {
 }
 
 function showError(el, msg) {
-  el.innerHTML = `<span class="hl-error">⚠ ${msg}</span>`;
+  el.innerHTML = `<span class="hl-error">⚠ ${esc(msg)}</span>`;
 }
 
 // ── 复制按钮 ──
@@ -129,7 +129,7 @@ function initKeyboardShortcuts() {
     if (!focused.dataset.raw) return;
     e.preventDefault();
     navigator.clipboard.writeText(focused.dataset.raw).then(() => {
-      const activeTab = document.querySelector('.tab-content.active');
+      const activeTab = document.querySelector('.page.active');
       const btn = activeTab.querySelector(`.copy-btn[data-target="${focused.id}"]`);
       if (btn) flashCopyButton(btn);
     });
@@ -216,12 +216,13 @@ function initTreeToggles() {
 }
 
 // ══════════════════════════════
-// 1. 格式化
+// 1. JSON 格式化（原「解析」已合并：树视图 / 文本视图切换）
 // ══════════════════════════════
 function initFormat() {
   const input = document.getElementById('format-input');
   const output = document.getElementById('format-output');
   const btn = document.getElementById('format-btn');
+  const view = document.getElementById('format-view');
 
   btn.addEventListener('click', () => {
     const raw = input.value.trim();
@@ -230,8 +231,9 @@ function initFormat() {
       const parsed = JSON.parse(raw);
       const indent = getIndent('format-indent');
       const formatted = JSON.stringify(parsed, null, indent);
-      showOutput(output, renderJSONTree(parsed));
-      output.classList.add('tree-view');
+      const isTree = view.value === 'tree';
+      output.classList.toggle('tree-view', isTree);
+      showOutput(output, isTree ? renderJSONTree(parsed) : syntaxHighlight(formatted));
       output.dataset.raw = formatted;
     } catch (e) {
       showError(output, `解析失败: ${e.message}`);
@@ -240,30 +242,7 @@ function initFormat() {
 }
 
 // ══════════════════════════════
-// 2. 解析（仅显示格式化后的 JSON）
-// ══════════════════════════════
-function initParse() {
-  const input = document.getElementById('parse-input');
-  const output = document.getElementById('parse-output');
-  const btn = document.getElementById('parse-btn');
-
-  btn.addEventListener('click', () => {
-    const raw = input.value.trim();
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw);
-      const formatted = JSON.stringify(parsed, null, 2);
-      showOutput(output, renderJSONTree(parsed));
-      output.classList.add('tree-view');
-      output.dataset.raw = formatted;
-    } catch (e) {
-      showError(output, `解析失败: ${e.message}`);
-    }
-  });
-}
-
-// ══════════════════════════════
-// 3. 对比
+// 2. 对比
 // ══════════════════════════════
 function initCompare() {
   const leftEl = document.getElementById('compare-left');
@@ -368,7 +347,7 @@ function isObject(v) {
 }
 
 // ══════════════════════════════
-// 4. 压缩（可转义）
+// 3. 压缩（可转义）
 // ══════════════════════════════
 function initCompress() {
   const input = document.getElementById('compress-input');
@@ -392,6 +371,36 @@ function initCompress() {
       output.dataset.raw = compressed;
     } catch (e) {
       showError(output, `解析失败: ${e.message}`);
+    }
+  });
+}
+
+// ══════════════════════════════
+// 4. 代码美化 / 压缩（CSS / HTML / XML / SQL / JS / TS / Markdown）
+// ══════════════════════════════
+function initCodeTools() {
+  initCodePage('beautify');
+  initCodePage('minify');
+}
+
+function initCodePage(name) {
+  const input = document.getElementById(`${name}-input`);
+  const output = document.getElementById(`${name}-output`);
+  const btn = document.getElementById(`${name}-btn`);
+  const isBeautify = name === 'beautify';
+
+  btn.addEventListener('click', async () => {
+    const raw = input.value.trim();
+    if (!raw) return;
+    const lang = document.getElementById(`${name}-lang`).value;
+    try {
+      const result = isBeautify
+        ? await CodeFormatter.beautify(lang, raw, { unit: getIndent(`${name}-indent`) })
+        : await CodeFormatter.minify(lang, raw);
+      showOutput(output, esc(result));
+      output.dataset.raw = result;
+    } catch (e) {
+      showError(output, `处理失败: ${e.message}`);
     }
   });
 }

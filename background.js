@@ -24,8 +24,8 @@ function createWindow() {
   chrome.windows.create({
     url: chrome.runtime.getURL('popup.html'),
     type: 'popup',
-    width: 900,
-    height: 700
+    width: 1000,
+    height: 720
   }, (win) => {
     winId = win.id;
   });

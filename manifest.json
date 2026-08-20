@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "JSON Toolbox",
-  "version": "1.0.0",
-  "description": "JSON 解析、格式化、对比与压缩（压缩时自动转义）",
+  "name": "Code Toolbox",
+  "version": "3.0.0",
+  "description": "JSON 解析、格式化、对比与压缩，支持 CSS / HTML / XML / SQL / JS / TS / Markdown 代码美化与压缩",
   "action": {
-    "default_title": "JSON Toolbox",
+    "default_title": "Code Toolbox",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
